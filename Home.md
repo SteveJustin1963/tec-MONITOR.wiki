@@ -1,24 +1,14 @@
 Welcome to the tec-MONITOR wiki!
 
-## JMON BUG
+## JMON BUG by Ben Grimmett
 
-"bug; Ben Grimmett answers!
-
-This has already been covered/resolved, 
-
-JMON keyboard routines expect the unused data bits to be a predefined value (1), usually set by the pullups of older EPROMs (and on my emu, the 8 pull ups on the underside of the pcb). 
-
-You can step through the code in a debugger to confirm this and if you don't have the upper bits high it'll lock up the ROM. This can be fixed by a ROM patch or adding pull ups
-
-The first eprom emulator boards didn't have the pull ups and JMON would lock up. The next iteration had the pull ups fitted and JMON works. This was found when stepping through the code and the key compare routines were checking for 0b111xxxxx which assumed the other bits were high. It's not that its locking up, its just that it thinks you didn't press a button.
-
-As for the fix, when I reported the issue on v1 emulator, it was the general consensus to fix my emulator rather than fix the code as the code was written on the assumptions of a real EPROM was fitted and therefore the code wasn't necessarily buggy...
-If you wanted to fix the code, you could just change the key lookup routines to 0b000xxxxx but even then, that is making assumptions which is poor coding. The better fix would be to just logically OR the KB input with 0b11100000 which will keep the code happy on whatever flavor of EPROM you use (Emulated, NMOS, CMOS etc). Errata: had the bit values ass about - these are correct now. Ben Grimmett
-
-NMOS and TTL eproms have internal pullups, also it could be a different type of latch or port decoder you've used not having pullups. It could be any device on the data bus that is pulling a line low or not pulling it high that will cause what you're seeing. CMOS eproms and your NVRAM both do not pull the bus either way, they tri-state which is effectively a few megohms when not driven so I don't think you'll see much difference in your NVRAM but would be interesting to know either way.
-
-There are so many variables which could crash JMON because of this bug"
-
-If you were curious, you could write some code to display the kb value on the 7seg display then start swapping out logic until you see it change to isolate the problem.
+The JMON keyboard routines have a bug that can cause it to crash due to an assumption about the unused data bits being set to a specific value (1) which is usually done by pull-up resistors on older EPROMs. However, the first version of the EPROM emulator boards did not have these pull-ups and JMON would lock up. This issue was resolved in the next version of the emulator boards by adding the pull-ups. It was found that the key compare routines in the code were checking for a specific value of the data bits (0b111xxxxx) which assumed that the other bits were high, causing the lock up when the correct value was not present.
+It's worth noting that other types of EPROMs such as NMOS and TTL EPROMs have internal pull-ups, and it could also be a different type of latch or port decoder that is not pulling the lines high, that is causing the problem. CMOS EPROMs and NVRAM do not pull the bus either way and instead tri-state, which is effectively a few megaohms when not driven. This means that the problem may not be as pronounced with NVRAM.
+To troubleshoot this issue, you could write some code to display the kb value on the 7seg display and then swap out different logic components until you see it change, in order to isolate the problem. There are so many variables that could cause JMON to crash because of this bug, so this method could help to pinpoint the specific issue. 
 
 
+## System calls in CMON
+provide a way for a program to request services or functions from the operating system, without needing to know the specific memory locations of those services or functions. This allows for a more modular and flexible design, where the program only needs to know the interface for the service it wants to use, rather than the specific implementation details.
+By using system calls, the program can access system-level functionality such as input/output operations, memory management, and inter-process communication, which would otherwise be inaccessible to user-level programs.
+Additionally, the use of system calls allows for better security, as it can be used to restrict the access of user-level programs to certain system-level functionality, preventing malicious or poorly written programs from causing harm to the system.
+In this specific code, the program uses the C register to specify which system call it wants to make, and then uses a jump table to look up the address of the system call and jump to that address. This allows the program to call the system call without needing to know the specific memory location of the system call, and makes it easy to change or update the system call without affecting the program that uses it.
